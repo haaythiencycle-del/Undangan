@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Undangan Pernikahan</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Poppins', sans-serif; scroll-behavior: smooth; }
+section { min-height:100vh; background-size:cover; background-position:center; display:flex; justify-content:center; align-items:center; text-align:center; color:#fff; position:relative; }
+#music { position:fixed; top:10px; right:10px; z-index:10; }
+.btn { padding:15px 30px; font-family:'Playfair Display', serif; font-size:20px; background:#8B5CF6; color:white; border:none; border-radius:10px; cursor:pointer; text-decoration:none; }
+#rsvpFormContainer { max-width:500px; width:90%; background:rgba(255,255,255,0.8); padding:30px; border-radius:15px; box-shadow:0 4px 15px rgba(0,0,0,0.1); color:#333; text-align:center; }
+#rsvpFormContainer h2 { font-family:'Playfair Display', serif; color:#5B3E96; margin-bottom:20px; }
+#rsvpFormContainer input,#rsvpFormContainer select,#rsvpFormContainer textarea,#rsvpFormContainer button { width:100%; padding:12px; margin-bottom:20px; border-radius:8px; border:1px solid #ccc; font-size:16px; }
+#rsvpFormContainer button { background:#8B5CF6; color:white; border:none; cursor:pointer; }
+#responseMsg { font-style:italic; color:#4B5563; margin-top:15px; }
+#guestMessages { margin-top:20px; max-height:300px; overflow-y:auto; text-align:left; }
+</style>
+</head>
+<body>
+
+<!-- Musik -->
+<audio id="music" src="assets/musik.mp3" autoplay loop controls></audio>
+
+<!-- Halaman Cover -->
+<section id="cover" style="background-image:url('assets/cover.jpg');">
+  <div>
+    <h1 style="font-family:'Playfair Display', serif; font-size:50px; margin-bottom:20px;">Undangan Pernikahan</h1>
+    <a href="#page1" class="btn">Buka Undangan</a>
+  </div>
+</section>
+
+<!-- Halaman 1 -->
+<section id="page1" style="background-image:url('assets/page1.jpg');">
+  <div>
+    <h2 style="font-family:'Playfair Display', serif; font-size:40px;">Cerita Kami</h2>
+    <p style="font-size:18px; max-width:600px; margin:auto;">Di sinilah kisah kami dimulai...</p>
+    <a href="#page2" class="btn">Next</a>
+  </div>
+</section>
+
+<!-- Halaman 2 -->
+<section id="page2" style="background-image:url('assets/page2.jpg');">
+  <div>
+    <h2 style="font-family:'Playfair Display', serif; font-size:40px;">Hari Bahagia</h2>
+    <p style="font-size:18px; max-width:600px; margin:auto;">Kami menantikan kehadiran Anda.</p>
+    <a href="#rsvp" class="btn">Konfirmasi Kehadiran</a>
+  </div>
+</section>
+
+<!-- Halaman RSVP -->
+<section id="rsvp" style="background-image:url('assets/rsvp_page.jpg');">
+  <div id="rsvpFormContainer">
+    <h2>Konfirmasi Kehadiran</h2>
+    <form id="rsvpForm">
+      <input type="text" id="name" name="name" placeholder="Nama Anda" required>
+      <select id="attendance" name="attendance" required>
+        <option value="">Pilih Kehadiran</option>
+        <option value="Hadir">Hadir</option>
+        <option value="Tidak Hadir">Tidak Hadir</option>
+      </select>
+      <textarea id="message" name="message" placeholder="Tulis pesan atau doa untuk kami..." required></textarea>
+      <button type="submit">Kirim</button>
+    </form>
+    <p id="responseMsg"></p>
+    <div id="guestMessages"></div>
+  </div>
+</section>
+
+<script>
+// Ganti dengan URL Web App Google Apps Script mu
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzHc-puJw15MR5GusvB1HSyzDqRJDRdMNXJmopB_fcba_jmneo70E1HEtCheTDTQzm2/exec";
+
+// Submit RSVP
+document.getElementById('rsvpForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const name = document.getElementById('name').value;
+  const attendance = document.getElementById('attendance').value;
+  const message = document.getElementById('message').value;
+
+  fetch(WEB_APP_URL, {
+    method: "POST",
+    body: JSON.stringify({name, attendance, message})
+  })
+  .then(res=>res.json())
+  .then(data=>{
+    if(data.result==="success"){
+      document.getElementById('responseMsg').innerText="Terima kasih, konfirmasi Anda sudah diterima!";
+      document.getElementById('rsvpForm').reset();
+      loadRSVP();
+    }
+  });
+});
+
+// Load semua ucapan tamu
+function loadRSVP(){
+  fetch(WEB_APP_URL)
+    .then(res=>res.json())
+    .then(data=>{
+      let html = "";
+      data.slice(1).forEach(row=>{
+        html += `<p><strong>${row[0]}</strong> (${row[1]}): ${row[2]}</p>`;
+      });
+      document.getElementById('guestMessages').innerHTML = html;
+    });
+}
+
+// Load awal saat halaman dibuka
+loadRSVP();
+</script>
+
+</body>
+</html>
